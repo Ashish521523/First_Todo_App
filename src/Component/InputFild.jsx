@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://first-todo-app-backend-1.onrender.com";
+
 function InputFild({ handelAdditem, setData }) {
-  const [name, setName] = useState();
-  const [email, setEmail] = useState();
-  const [phone, setPhone] = useState();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
 
   const handeName = (event) => {
     setName(event.target.value);
@@ -18,18 +22,32 @@ function InputFild({ handelAdditem, setData }) {
   };
 
   const handelAdd = async () => {
+    if (!name && !email && !phone) return;
+
     handelAdditem(name, email, phone);
     console.log(name, email, phone);
 
-    let result = await fetch(`http://localhost:4004/data`, {
-      method: "POST",
-      body: JSON.stringify({ name, email, phone }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    result = await result.json();
-    console.log(result);
+    try {
+      const response = await fetch(`${API_URL}/data`, {
+        method: "POST",
+        body: JSON.stringify({ name, email, phone }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const result = await response.json();
+      console.log(result);
+
+      // Naya item add hone ke baad latest data refresh karein
+      await getData();
+
+      // Input fields clear karein
+      setName("");
+      setEmail("");
+      setPhone("");
+    } catch (error) {
+      console.log("post error", error);
+    }
   };
 
   useEffect(() => {
@@ -38,13 +56,14 @@ function InputFild({ handelAdditem, setData }) {
 
   const getData = async () => {
     try {
-      const result = await fetch("http://localhost:4004/data");
+      const result = await fetch(`${API_URL}/data`);
       const getresult = await result.json();
       setData(getresult);
     } catch (error) {
       console.log("get error", error);
     }
   };
+
   return (
     <>
       <div className="container mt-3">
@@ -55,6 +74,7 @@ function InputFild({ handelAdditem, setData }) {
               type="text"
               className="form-control"
               placeholder="Enter Name"
+              value={name}
               onChange={handeName}
             />
           </div>
@@ -65,6 +85,7 @@ function InputFild({ handelAdditem, setData }) {
               type="email"
               className="form-control"
               placeholder="Enter Email"
+              value={email}
               onChange={handelEmail}
             />
           </div>
@@ -75,6 +96,7 @@ function InputFild({ handelAdditem, setData }) {
               type="text"
               className="form-control"
               placeholder="Enter Phone"
+              value={phone}
               onChange={handelPhone}
             />
           </div>

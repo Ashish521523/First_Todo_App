@@ -4,25 +4,40 @@ import InputFild from "./Component/InputFild";
 import DataContener from "./Component/DataContener";
 import { useState } from "react";
 
-function App() {
-  let [data, setData] = useState([]);
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://first-todo-app-backend-1.onrender.com";
 
+function App() {
+  const [data, setData] = useState([]);
+
+  // Naya item add karne par state update karta hai (POST request InputFild mein ho rahi hai)
   const handelAdditem = (Name, Email, Phone) => {
     const newDataAdd = [...data, { name: Name, email: Email, phone: Phone }];
-
     setData(newDataAdd);
     console.log(`your name ${Name} and ${Email} and ${Phone}`);
   };
 
-  const handelDelete = (remove) => {
-    let deleteItem = data.filter((removeitem) => removeitem != remove);
-    setData(deleteItem);
+  // Item delete karne par UI state ke saath backend se bhi delete karta hai
+  const handelDelete = async (removeItem) => {
+    const updatedList = data.filter((item) => item !== removeItem);
+    setData(updatedList);
+
+    if (removeItem?._id) {
+      try {
+        await fetch(`${API_URL}/data/${removeItem._id}`, {
+          method: "DELETE",
+        });
+      } catch (error) {
+        console.log("delete error", error);
+      }
+    }
   };
 
   return (
     <>
-      <InputFild setData={setData} handelAdditem={handelAdditem}></InputFild>
-      <DataContener handelDelete={handelDelete} item={data}></DataContener>
+      <InputFild setData={setData} handelAdditem={handelAdditem} />
+      <DataContener handelDelete={handelDelete} item={data} />
     </>
   );
 }
