@@ -1,13 +1,15 @@
 import React from "react";
 import DataFild from "./DataFild";
 
-function DataContener({ item, handelDelete }) {
+function DataContener({ item = [], handelDelete }) {
   return (
     <>
-      {item.map((item) => (
-        <DataFild key={item.email} handelDelete={handelDelete} item={item}>
-          {item}
-        </DataFild>
+      {item.map((entry, index) => (
+        <DataFild
+          key={entry._id || entry.email || index}
+          handelDelete={handelDelete}
+          item={entry}
+        />
       ))}
     </>
   );
